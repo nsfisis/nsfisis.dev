@@ -7,7 +7,15 @@
   <author>
     <name>nsfisis</name>
   </author>
-  <updated>2026-10-07T00:00:00+09:00</updated>
+  <updated>2026-12-03T00:00:00+09:00</updated>
+  <entry>
+    <id>urn:uuid:29193a61-cf1b-4573-8aab-08178c589b26</id>
+    <link rel="alternate" href="https://blog.nsfisis.dev/posts/2026-12-03/how-i-make-talk-slides/"></link>
+    <title>最近の登壇スライドの作り方 (2026 年 12 月)</title>
+    <summary>私が最近の登壇でスライド資料をどのように作っているか、またどのようなことにこだわっているかを紹介する。</summary>
+    <published>2026-12-03T00:00:00+09:00</published>
+    <updated>2026-12-03T00:00:00+09:00</updated>
+  </entry>
   <entry>
     <id>urn:uuid:9cc3b68c-f2a0-47c2-a64c-4ae37d8c32fd</id>
     <link rel="alternate" href="https://blog.nsfisis.dev/posts/2026-10-07/phpcon-ehime-2026-report/"></link>
