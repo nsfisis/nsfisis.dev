@@ -7,7 +7,15 @@
   <author>
     <name>nsfisis</name>
   </author>
-  <updated>2025-06-15T00:00:00+09:00</updated>
+  <updated>2026-12-17T00:00:00+09:00</updated>
+  <entry>
+    <id>urn:uuid:897df23f-6e27-4d33-b094-5f9f66c7d086</id>
+    <link rel="alternate" href="https://blog.nsfisis.dev/posts/2026-12-17/noita-eye-messages-was-solved/"></link>
+    <title>Noita の eye messages が解読されたらしい</title>
+    <summary>ゲーム Noita に隠された暗号、通称「eye messages (eye puzzle)」が 2026 年 12 月に解読された。暗号の仕組みと解読までの経緯を解説する。</summary>
+    <published>2026-12-17T00:00:00+09:00</published>
+    <updated>2026-12-17T00:00:00+09:00</updated>
+  </entry>
   <entry>
     <id>urn:uuid:127019eb-e83f-4c9e-ab54-2021124f1bbb</id>
     <link rel="alternate" href="https://blog.nsfisis.dev/posts/2025-06-14/baba-is-you/"></link>

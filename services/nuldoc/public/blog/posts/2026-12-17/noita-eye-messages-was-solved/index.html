@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="ja-JP">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="author" content="nsfisis">
+    <meta name="copyright" content="&copy; 2026 nsfisis">
+    <meta name="description" content="ゲーム Noita に隠された暗号、通称「eye messages (eye puzzle)」が 2026 年 12 月に解読された。暗号の仕組みと解読までの経緯を解説する。">
+    <meta name="keywords" content="ゲーム,Noita">
+    <meta property="og:type" content="article">
+    <meta property="og:title" content="Noita の eye messages が解読されたらしい｜REPL: Rest-Eat-Program Loop">
+    <meta property="og:description" content="ゲーム Noita に隠された暗号、通称「eye messages (eye puzzle)」が 2026 年 12 月に解読された。暗号の仕組みと解読までの経緯を解説する。">
+    <meta property="og:site_name" content="REPL: Rest-Eat-Program Loop">
+    <meta property="og:locale" content="ja_JP">
+    <meta name="Hatena::Bookmark" content="nocomment">
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    <title>Noita の eye messages が解読されたらしい｜REPL: Rest-Eat-Program Loop</title>
+    <link rel="stylesheet" href="/style.css?h=504f862fb21dc1917b8ceaef8fa4a4b7">
+  </head>
+  <body class="single">
+    <header class="header">
+      <div class="site-logo">
+        <a href="https://nsfisis.dev/">nsfisis.dev</a>
+      </div>
+      <div class="site-name">
+        REPL: Rest-Eat-Program Loop
+      </div>
+      <nav class="nav">
+        <ul>
+          <li>
+            <a href="https://about.nsfisis.dev/">About</a>
+          </li>
+          <li>
+            <a href="/posts/">Posts</a>
+          </li>
+        </ul>
+      </nav>
+    </header>
+    <main class="main">
+      <article class="post-single">
+        <header class="post-header">
+          <h1 class="post-title">Noita の eye messages が解読されたらしい</h1>
+          <ul class="post-tags">
+            <li class="tag">
+              <a class="tag-inner" href="/tags/game/">ゲーム</a>
+            </li>
+            <li class="tag">
+              <a class="tag-inner" href="/tags/noita/">Noita</a>
+            </li>
+          </ul>
+        </header>
+        <nav class="toc">
+          <h2>目次</h2>
+          <ul>
+            <li>
+              <a href="#section--intro">はじめに</a>
+            </li>
+            <li>
+              <a href="#section--eye-messages">Eye messages とは</a>
+            </li>
+            <li>
+              <a href="#section--how-it-was-solved">解読の経緯</a>
+              <ul>
+                <li>
+                  <a href="#section--how-it-was-solved--trigrams">目の並びを数値化する</a>
+                </li>
+                <li>
+                  <a href="#section--how-it-was-solved--observations">暗号文から得られる観察</a>
+                  <ul>
+                    <li>
+                      <a href="#section--how-it-was-solved--observations--message-prefixes">メッセージの先頭</a>
+                    </li>
+                    <li>
+                      <a href="#section--how-it-was-solved--observations--isomorphs">Isomorph</a>
+                    </li>
+                  </ul>
+                </li>
+                <li>
+                  <a href="#section--how-it-was-solved--deck-cipher">デッキ暗号</a>
+                </li>
+                <li>
+                  <a href="#section--how-it-was-solved--initial-deck">初期デッキの発見</a>
+                </li>
+                <li>
+                  <a href="#section--how-it-was-solved--deck-update-rule">デッキの更新手順の発見</a>
+                </li>
+                <li>
+                  <a href="#section--how-it-was-solved--slot-mapping">スロットの対応表</a>
+                </li>
+              </ul>
+            </li>
+            <li>
+              <a href="#section--plaintext">平文</a>
+              <ul>
+                <li>
+                  <a href="#section--plaintext--messages">メッセージ本文</a>
+                </li>
+                <li>
+                  <a href="#section--plaintext--translation">和訳</a>
+                </li>
+              </ul>
+            </li>
+            <li>
+              <a href="#section--outro">おわりに</a>
+            </li>
+            <li>
+              <a href="#section--references">参考文献</a>
+            </li>
+          </ul>
+        </nav>
+        <div class="post-content">
+          <section id="changelog">
+            <h2><a href="#changelog">更新履歴</a></h2>
+            <ol>
+              <li class="revision">
+                <time datetime="2026-12-17">2026-12-17</time>: 公開
+              </li>
+            </ol>
+          </section>
+          <section id="section--intro">
+            <h2><a href="#section--intro">はじめに</a></h2>
+            <p>
+              <a href="https://noitagame.com/" rel="noreferrer" target="_blank">Noita</a> は、「Noitaは、全てのピクセルが物理的にシミュレートされた世界を舞台にした、魔法アクションローグライトのゲーム」である (Steam ページより引用)。このゲームには、通称「eye messages (または eye puzzle)」と呼ばれる暗号が隠されている。2020 年にリリースされた Noita バージョン 1.0 で追加されて以来、長年にわたってプレイヤーコミュニティの中で解析が続けられてきたが、2026 年 12 月、ついに解読された。この記事では、暗号の仕組みと解読までの経緯を解説する。暗号単体ではゲームそのものとそれほど関係ないので、Noita をプレイしたことがなくとも<sup class="footnote"><a class="footnote" href="#footnote--1" id="footnoteref--1">[1]</a></sup>読むことは可能なはずである。
+            </p>
+            <p>
+              解読には多くの人物がかかわっているが、コミュニティでは解読者として以下の 3 名が挙げられている。
+            </p>
+            <ul>
+              <li>
+                oculo 氏: 最初に解いた方。平文や解法について公開はせず、<a href="https://x.com/oculo_/status/2129111067934773317" rel="noreferrer" target="_blank">平文のハッシュ値を X に投稿している</a>
+              </li>
+              <li>
+                chaseBrower 氏: 後述する乱数シードを最初に公開した方 (<a href="https://github.com/camelCase12/noita-brief" rel="noreferrer" target="_blank">camelCase12/noita-brief</a>)
+              </li>
+              <li>
+                Gus 氏: 平文と解法を最初に公開した方 (<a href="https://github.com/Amon0x/noita-eyes" rel="noreferrer" target="_blank">Amon0x/noita-eyes</a>)
+              </li>
+            </ul>
+            <p>
+              oculo 氏は解いたという事実以外の情報を公開していないので、この記事では chaseBrower 氏および Gus 氏が公開した情報を元に記載する。
+            </p>
+            <p>
+              ここからの記述はページ末尾の参考文献および Noita Discord サーバの情報に基づいているものの、現在 Discord の暗号解読チャンネルはすさまじい流速となっており追い切れていない。情報が古くなっている可能性はあるがご容赦いただきたい。
+            </p>
+            <p>
+              なお、筆者はこの解読に挑戦こそしていたものの、特に成果を挙げているわけではなく、今回の解読とも無関係である。
+            </p>
+          </section>
+          <section id="section--eye-messages">
+            <h2><a href="#section--eye-messages">Eye messages とは</a></h2>
+            <p>
+              Eye messages とは、Noita のゲーム内のとある場所 (この配置場所についてはゲームのコンテンツに関わるとあるネタバレを含む。脚注に書いたのでプレイヤーは閲覧注意。解読には関係ない<sup class="footnote"><a class="footnote" href="#footnote--2" id="footnoteref--2">[2]</a></sup>) に出現する 9 つの暗号である。ゲーム内マップにおいて、東側に 5 つ、西側に 4 つ配置されており、解読コミュニティの中では E1〜E5、W1〜W4 と呼ばれている。通常のプレイでお目にかかることはほとんどなく、岩盤に埋まっていることも多い。
+            </p>
+            <p>
+              <img alt="ゲーム内に出現する eye message" src="/posts/2026-12-17/noita-eye-messages-was-solved/500px-Eye-glyphs.webp">
+            </p>
+          </section>
+          <section id="section--how-it-was-solved">
+            <h2><a href="#section--how-it-was-solved">解読の経緯</a></h2>
+            <p>
+              ここからは、chaseBrower 氏と Gus 氏が公開した解読の経緯を、その土台になったコミュニティの解析から順に追う。
+            </p>
+            <p>
+              より詳細な時系列は Lymm 氏の <a href="https://github.com/Lymm37/eye-messages/wiki/Timeline" rel="noreferrer" target="_blank">Timeline</a> に詳しい。
+            </p>
+            <section id="section--how-it-was-solved--trigrams">
+              <h3><a href="#section--how-it-was-solved--trigrams">目の並びを数値化する</a></h3>
+              <p>
+                <img alt="E1 のメッセージ" src="/posts/2026-12-17/noita-eye-messages-was-solved/East1.webp">
+              </p>
+              <p>
+                解読の第一歩は、並んでいる目を数値の羅列に変換することだ。
+              </p>
+              <p>
+                目の記号は 5 種類 (正面と上下左右) あり、偶数番目の行は半分ずれて並べられている。これを 2 行ごとにまとめ、隣接する 3 つの目を三角形の形にグループ化する。つまり、次のように並んだ目を a, b, c のように 3 つずつまとめて組にする。
+              </p>
+              <div class="codeblock">
+                <pre class="highlight" style="background-color:#f5f5f5"><code><span class="codeblock-line">a a b c c     (以下略)
+</span><span class="codeblock-line"> a b b c      (以下略)
+</span></code></pre>
+              </div>
+              <p>
+                例えば E1 の最初の 2 行は「右、正面、上、…」と「正面、下、右、…」で始まるので、「右・正面・正面」の三角形と「右・下・上」の三角形が形成される。この 3 つの目は、解読コミュニティにおいてトライグラム (trigram) と呼ばれている。
+              </p>
+              <p>
+                それぞれの目の向きに 0 から 4 までの番号を振ると、トライグラムは 3 桁の五進数に変換できる (目の向きと番号の対応がどう発見されたのかは資料を調べ切れなかった。目の画像データがこの順に並んでいるのでそこから？)。
+              </p>
+              <p>
+                <img alt="目と番号の対応" src="/posts/2026-12-17/noita-eye-messages-was-solved/320px-Eyeorientation.webp">
+              </p>
+              <p>
+                トライグラムをどの順に読むかは 36 通りあるが、次のような順番が提唱された。この順番で読むと、トライグラムから変換された数値が 0 から 82 までの範囲に収まり、かつ途中に数字の抜けがない。
+              </p>
+              <div class="codeblock">
+                <pre class="highlight" style="background-color:#f5f5f5"><code><span class="codeblock-line">1 2 6 7 8     (以下略)
+</span><span class="codeblock-line"> 3 5 4 9      (以下略)
+</span></code></pre>
+              </div>
+              <p>
+                このような事象は偶然起こるにはあまりに低い確率であることから、これが正しい順番だと考えられており、今回の解読成功によりそれが完全に裏付けられた。
+              </p>
+              <p>
+                これにより、eye messages は 0 から 82 までの数値 1,036 個からなる暗号文となった。数値をそのまま記載すると読みづらいので、それぞれの数値を特定の文字に対応付けたもの<sup class="footnote"><a class="footnote" href="#footnote--3" id="footnoteref--3">[3]</a></sup>がコミュニティで使われている。
+              </p>
+              <div class="codeblock">
+                <pre class="highlight" style="background-color:#f5f5f5"><code><span class="codeblock-line">Rb%P^-k=8]Jfb^@.q(/n"=-Q!prH_q53 HSa:.5fOLPJ3P-O3Qh?%8#K[cAQI\5:&gt;%94g+jX$j3g$SIKphV_oq/0L?&gt;,AY&lt;-`KP
+</span><span class="codeblock-line">pb%P^-k=8]Jfb^@.q(/n"=-Q!=+&gt;Tq53 9:V4.5fOLPJ3P-O3QL:[m`Ko&lt;h`!&gt;i7c&amp;A9`qdN1D-15d-)NcYB^r/*i^"+ahEL*Kd^)B2
+</span><span class="codeblock-line">Db%P^-k=8]Jfb^@.q(/n"=-Q!elT)Pbp6`YHQn#0X3OHp&amp;-`=Q`_&amp;Q?-0*M8:m*\q]BVf5/$bmJE&gt;6 +IhY47YaI72hJ%#:n(%VMm9`]0LVS4_9+:MU\FB
+</span><span class="codeblock-line">lb%QkVeN@!J\:PRp@8W]O,5,QVB9D/XW4)(^-r)L=\UrJp%Kg#pmOnB9^2*Q^`Tq+b^-O1Tf:7@?`7C@R&amp;!9(EOK:ladp1'M_.U_\0
+</span><span class="codeblock-line">_b%QkV"\=HnO\kcg\"a'O.Mj[Ip-\-q6CRHG"[P?l"pk!Xc+5(HaMkWG\J-#6Y"&amp;Z)f!ZX_d9o'43`"bi&gt;g0,&gt;aE4-6_2N`[Iqr6nDO1$&amp;1%Do_!`e/K$ZX?.`Z2Lne! N4gi9C(8
+</span><span class="codeblock-line">Bb%QkV7j+-&lt;:3PcYE\B&lt;j*1@+23K3qJ$^)NQ@SlZ$KO1co5@L0&gt;E:&lt;IdYBS*ef(&amp;NK2GOK/-A&gt;C^E E%FWE-H9)5+`%oJd+g+P#c]H6.CR]G+"bQSU1iDkjV8&gt;Vf
+</span><span class="codeblock-line">;b%QkV"\=H"W)/[2d#D%OmLF!2&lt;l$B\_Zp1VokPVW3^`.OSfk%+OMZdeo9FMiOdRBMn:oY$X6\2kK\[c_JQAHaom'#:^?n:YeH$7:-cJFh+Ga\9&amp;pbdm[n3
+</span><span class="codeblock-line">mb%QkV"\=H"W)/[2d#D%O\5p!hW0rCY3!b2;G1jqG.n 9aKb`Fq78RY&gt;gk:dVYXRgi.5(@:_%E3KbOUBb7i?VFmc+_o&amp;65Sej5%1cE=5\.rL&gt;$4JC!?VN4H&gt;
+</span><span class="codeblock-line">Ab%QkV"\=H"W)/[2d#D%OA5[L2&lt;l[B\_o;,V%QPVWT^he*Y6ZPcU'B@&gt;?3:(BN'&gt;gWBkV)&amp;\%79MJp9,6l4S^5H)I*Li(Afi&amp;?5h%H]SJb`j]9_J8I
+</span></code></pre>
+              </div>
+            </section>
+            <section id="section--how-it-was-solved--observations">
+              <h3><a href="#section--how-it-was-solved--observations">暗号文から得られる観察</a></h3>
+              <p>
+                この暗号文には、いくつかの目立った特徴がある。ここでは解読に直接繋がった 2 つを紹介する。
+              </p>
+              <section id="section--how-it-was-solved--observations--message-prefixes">
+                <h4><a href="#section--how-it-was-solved--observations--message-prefixes">メッセージの先頭</a></h4>
+                <p>
+                  メッセージの先頭を並べてみる。
+                </p>
+                <div class="codeblock">
+                  <pre class="highlight" style="background-color:#f5f5f5"><code><span class="codeblock-line">Rb%P^-k=8]Jfb^@.q(/n"=-Q!...
+</span><span class="codeblock-line">pb%P^-k=8]Jfb^@.q(/n"=-Q!...
+</span><span class="codeblock-line">Db%P^-k=8]Jfb^@.q(/n"=-Q!...
+</span><span class="codeblock-line">lb%QkVeN@!J\:PRp@8W]O,5,Q...
+</span><span class="codeblock-line">_b%QkV"\=HnO\kcg\"a'O.Mj[...
+</span><span class="codeblock-line">Bb%QkV7j+-&lt;:3PcYE\B&lt;j*1@+...
+</span><span class="codeblock-line">;b%QkV"\=H"W)/[2d#D%OmLF!...
+</span><span class="codeblock-line">mb%QkV"\=H"W)/[2d#D%O\5p!...
+</span><span class="codeblock-line">Ab%QkV"\=H"W)/[2d#D%OA5[L...
+</span></code></pre>
+                </div>
+                <p>
+                  最初の 1 文字はすべて異なり、続く <code>b%</code> は共通している。また、E1/W1/E2 は <code>P^-k=8]Jfb^@.q(/n&quot;=-Q!</code> が、その他は <code>QkV</code> が共通している。他にも共通部分はいくつか見受けられる。
+                </p>
+                <p>
+                  ここから、平文の先頭には <code>1. </code>、<code>2. </code> のような番号が振られているのではないか、また、それぞれの平文は冒頭の書き出しが部分的に共通しているのではないかと見られていた。
+                </p>
+              </section>
+              <section id="section--how-it-was-solved--observations--isomorphs">
+                <h4><a href="#section--how-it-was-solved--observations--isomorphs">Isomorph</a></h4>
+                <p>
+                  暗号文の中には、文字そのものは異なっているが、「同じ文字が現れるまでの位置関係」が一致する区間がある。例えば W1 の 36〜53 文字目と 66〜83 文字目を並べてみる。
+                </p>
+                <div class="codeblock">
+                  <pre class="highlight" style="background-color:#f5f5f5"><code><span class="codeblock-line">V4.5fOLPJ3P-O3QL:[
+</span><span class="codeblock-line">&amp;A9`qdN1D-15d-)NcY
+</span></code></pre>
+                </div>
+                <p>
+                  上の区間で同じになっている文字は、下の区間でも同じ文字になっていることがわかるだろうか。
+                </p>
+                <div class="codeblock">
+                  <pre class="highlight" style="background-color:#f5f5f5"><code><span class="codeblock-line">V4.5fOLPJ3P-O3QL:[
+</span><span class="codeblock-line">&amp;A9`qdN1D-15d-)NcY
+</span><span class="codeblock-line">     ^      ^
+</span><span class="codeblock-line">V4.5fOLPJ3P-O3QL:[
+</span><span class="codeblock-line">&amp;A9`qdN1D-15d-)NcY
+</span><span class="codeblock-line">      ^        ^
+</span><span class="codeblock-line">V4.5fOLPJ3P-O3QL:[
+</span><span class="codeblock-line">&amp;A9`qdN1D-15d-)NcY
+</span><span class="codeblock-line">       ^  ^
+</span><span class="codeblock-line">V4.5fOLPJ3P-O3QL:[
+</span><span class="codeblock-line">&amp;A9`qdN1D-15d-)NcY
+</span><span class="codeblock-line">         ^   ^
+</span></code></pre>
+                </div>
+                <p>
+                  これらの一致している箇所は、同じあるいは非常に近い平文を異なる状態で暗号化した結果ではないかと推測された。こうした一致を、暗号学では isomorph と呼ぶ。
+                </p>
+              </section>
+            </section>
+            <section id="section--how-it-was-solved--deck-cipher">
+              <h3><a href="#section--how-it-was-solved--deck-cipher">デッキ暗号</a></h3>
+              <p>
+                Eye messages の解読コミュニティでは、こうした暗号文の性質に対して矛盾しない暗号の形が絞り込まれていき、以下のような「デッキ暗号 (deck cipher)」と呼ばれる方式が考案された (“deck cipher” は暗号学一般の用語ではなく、解読コミュニティ内で定義された語)。
+              </p>
+              <p>
+                0 から 82 までの数を 1 つずつ書いた 83 枚のカードの山を、「デッキ」と呼ぶ。それぞれのカードに書かれた数が、暗号文の個々の数値になる。また、カードのデッキ内での位置 (デッキの先頭から何枚目にあるか) を、スロットと呼ぶ。
+              </p>
+              <p>
+                これを使い、次のように暗号化をおこなう。
+              </p>
+              <ol>
+                <li>
+                  何らかの方法で初期デッキを用意する
+                </li>
+                <li>
+                  平文の各文字 <code>p</code> について以下を繰り返す
+                  <ol>
+                    <li>
+                      <code>p</code> に依存する何らかの方法でデッキを並び替える
+                    </li>
+                    <li>
+                      デッキの先頭にあるカードの数を暗号文として出力する
+                    </li>
+                  </ol>
+                </li>
+              </ol>
+              <p>
+                この手順だと、isomorph は同じ平文が違う状態のデッキで暗号化されたものと説明できる。
+              </p>
+              <p>
+                コミュニティ内で長らく最有力候補だったのはこの形だったが、実際の暗号はこれを少し拡張したものだった。
+              </p>
+              <ol>
+                <li>
+                  何らかの方法で初期デッキを用意する
+                </li>
+                <li>
+                  平文の各文字 <code>p</code> について以下を繰り返す
+                  <ol>
+                    <li>
+                      <code>p</code> に対応するスロットにあるカードの数を暗号文として出力する
+                    </li>
+                    <li>
+                      <code>p</code> に依存する何らかの方法でデッキを並び替える
+                    </li>
+                  </ol>
+                </li>
+              </ol>
+              <p>
+                違いは、出力するカードが先頭に固定されておらず、平文の文字ごとに決まったスロットから選ばれる点である。暗号学的な性質は似通っており、どちらの形でも暗号文の特徴を再現できる。
+              </p>
+              <p>
+                コミュニティ内でもこのような形は答えの候補として挙がっていたが、複雑すぎるとして前者の形から先に検討されていた。以降の説明では、実際に正しかった形をベースに述べることにする。
+              </p>
+              <p>
+                この暗号を解くには、次の 3 つを特定する必要がある。
+              </p>
+              <ul>
+                <li>
+                  初期デッキ: 暗号化を始めるときのデッキの並び
+                </li>
+                <li>
+                  デッキの更新手順: 1 文字ごとのデッキの並び替え方
+                </li>
+                <li>
+                  平文の文字とスロットの対応表: ある平文の文字に対して何番目のスロットを出力するか
+                </li>
+              </ul>
+              <p>
+                しかし、更新手順の候補は膨大で、初期デッキの並びも 83! 通りある。これだけでは全探索すら現実的ではない。
+              </p>
+            </section>
+            <section id="section--how-it-was-solved--initial-deck">
+              <h3><a href="#section--how-it-was-solved--initial-deck">初期デッキの発見</a></h3>
+              <p>
+                最初に突破されたのは初期デッキである。chaseBrower 氏の着想はこうだ。
+              </p>
+              <p>
+                平文の先頭がメッセージの番号で、1〜9 までの数字だと仮定する。また、平文の文字とスロットの対応表の中で、数字は連続して並んでいると仮定する。ここで、初期デッキが乱数でシャッフルされたものだとすると、乱数のアルゴリズムとシャッフルのアルゴリズムを固定すれば乱数シードを総当たりできる。
+              </p>
+              <p>
+                Noita の乱数は Park–Miller 法というアルゴリズムで生成されている。また、シャッフルには Fisher–Yates 法というアルゴリズムが使われている。初期デッキがこれと同じ方法で作られているとしたら？
+              </p>
+              <p>
+                Park–Miller 法のシード値は 21 億通りほどなので全探索が可能だ。
+              </p>
+              <div class="codeblock">
+                <pre class="highlight" style="background-color:#f5f5f5"><code><span class="codeblock-line"><span style="color: #24292f;background-color: #f6f8fa">s</span> <span style="color: #0550ae">=</span> <span style="color: #0550ae">234899046</span> <span style="color: #6e7781"># 総当たりにより発見された乱数シード</span>
+</span><span class="codeblock-line">
+</span><span class="codeblock-line"><span style="color: #6e7781"># Park–Miller 法で生成した乱数を使って Fisher–Yates 法により d をシャッフル</span>
+</span><span class="codeblock-line"><span style="color: #24292f;background-color: #f6f8fa">d</span> <span style="color: #0550ae">=</span> <span style="color: #8250df">list</span><span style="color: #24292f;background-color: #f6f8fa">(</span><span style="color: #8250df">range</span><span style="color: #24292f;background-color: #f6f8fa">(</span><span style="color: #0550ae">83</span><span style="color: #24292f;background-color: #f6f8fa">))</span>
+</span><span class="codeblock-line"><span style="color: #cf222e">for</span> <span style="color: #24292f;background-color: #f6f8fa">i</span> <span style="color: #0550ae">in</span> <span style="color: #8250df">range</span><span style="color: #24292f;background-color: #f6f8fa">(</span><span style="color: #0550ae">82</span><span style="color: #24292f;background-color: #f6f8fa">,</span> <span style="color: #0550ae">0</span><span style="color: #24292f;background-color: #f6f8fa">,</span> <span style="color: #0550ae">-</span><span style="color: #0550ae">1</span><span style="color: #24292f;background-color: #f6f8fa">):</span>
+</span><span class="codeblock-line">    <span style="color: #24292f;background-color: #f6f8fa">s</span> <span style="color: #0550ae">=</span> <span style="color: #0550ae">16807</span> <span style="color: #0550ae">*</span> <span style="color: #24292f;background-color: #f6f8fa">s</span> <span style="color: #0550ae">%</span> <span style="color: #24292f;background-color: #f6f8fa">(</span><span style="color: #0550ae">2</span><span style="color: #0550ae">**</span><span style="color: #0550ae">31</span> <span style="color: #0550ae">-</span> <span style="color: #0550ae">1</span><span style="color: #24292f;background-color: #f6f8fa">)</span>
+</span><span class="codeblock-line">    <span style="color: #24292f;background-color: #f6f8fa">j</span> <span style="color: #0550ae">=</span> <span style="color: #8250df">round</span><span style="color: #24292f;background-color: #f6f8fa">(</span><span style="color: #24292f;background-color: #f6f8fa">i</span> <span style="color: #0550ae">*</span> <span style="color: #24292f;background-color: #f6f8fa">s</span> <span style="color: #0550ae">/</span> <span style="color: #24292f;background-color: #f6f8fa">(</span><span style="color: #0550ae">2</span><span style="color: #0550ae">**</span><span style="color: #0550ae">31</span> <span style="color: #0550ae">-</span> <span style="color: #0550ae">1</span><span style="color: #24292f;background-color: #f6f8fa">))</span>
+</span><span class="codeblock-line">    <span style="color: #24292f;background-color: #f6f8fa">d</span><span style="color: #24292f;background-color: #f6f8fa">[</span><span style="color: #24292f;background-color: #f6f8fa">i</span><span style="color: #24292f;background-color: #f6f8fa">],</span> <span style="color: #24292f;background-color: #f6f8fa">d</span><span style="color: #24292f;background-color: #f6f8fa">[</span><span style="color: #24292f;background-color: #f6f8fa">j</span><span style="color: #24292f;background-color: #f6f8fa">]</span> <span style="color: #0550ae">=</span> <span style="color: #24292f;background-color: #f6f8fa">d</span><span style="color: #24292f;background-color: #f6f8fa">[</span><span style="color: #24292f;background-color: #f6f8fa">j</span><span style="color: #24292f;background-color: #f6f8fa">],</span> <span style="color: #24292f;background-color: #f6f8fa">d</span><span style="color: #24292f;background-color: #f6f8fa">[</span><span style="color: #24292f;background-color: #f6f8fa">i</span><span style="color: #24292f;background-color: #f6f8fa">]</span>
+</span><span class="codeblock-line">
+</span><span class="codeblock-line"><span style="color: #8250df">print</span><span style="color: #24292f;background-color: #f6f8fa">(</span><span style="color: #8250df">chr</span><span style="color: #24292f;background-color: #f6f8fa">(</span><span style="color: #24292f;background-color: #f6f8fa">d</span><span style="color: #24292f;background-color: #f6f8fa">[</span><span style="color: #0550ae">74</span><span style="color: #24292f;background-color: #f6f8fa">]</span> <span style="color: #0550ae">+</span> <span style="color: #0550ae">32</span><span style="color: #24292f;background-color: #f6f8fa">))</span> <span style="color: #6e7781"># =&gt; "R" (E1 の 1 文字目)</span>
+</span><span class="codeblock-line"><span style="color: #8250df">print</span><span style="color: #24292f;background-color: #f6f8fa">(</span><span style="color: #8250df">chr</span><span style="color: #24292f;background-color: #f6f8fa">(</span><span style="color: #24292f;background-color: #f6f8fa">d</span><span style="color: #24292f;background-color: #f6f8fa">[</span><span style="color: #0550ae">75</span><span style="color: #24292f;background-color: #f6f8fa">]</span> <span style="color: #0550ae">+</span> <span style="color: #0550ae">32</span><span style="color: #24292f;background-color: #f6f8fa">))</span> <span style="color: #6e7781"># =&gt; "p" (W1 の 1 文字目)</span>
+</span><span class="codeblock-line"><span style="color: #8250df">print</span><span style="color: #24292f;background-color: #f6f8fa">(</span><span style="color: #8250df">chr</span><span style="color: #24292f;background-color: #f6f8fa">(</span><span style="color: #24292f;background-color: #f6f8fa">d</span><span style="color: #24292f;background-color: #f6f8fa">[</span><span style="color: #0550ae">76</span><span style="color: #24292f;background-color: #f6f8fa">]</span> <span style="color: #0550ae">+</span> <span style="color: #0550ae">32</span><span style="color: #24292f;background-color: #f6f8fa">))</span> <span style="color: #6e7781"># =&gt; "D" (E2 の 1 文字目)</span>
+</span><span class="codeblock-line"><span style="color: #8250df">print</span><span style="color: #24292f;background-color: #f6f8fa">(</span><span style="color: #8250df">chr</span><span style="color: #24292f;background-color: #f6f8fa">(</span><span style="color: #24292f;background-color: #f6f8fa">d</span><span style="color: #24292f;background-color: #f6f8fa">[</span><span style="color: #0550ae">77</span><span style="color: #24292f;background-color: #f6f8fa">]</span> <span style="color: #0550ae">+</span> <span style="color: #0550ae">32</span><span style="color: #24292f;background-color: #f6f8fa">))</span> <span style="color: #6e7781"># =&gt; "l" (W2 の 1 文字目)</span>
+</span><span class="codeblock-line"><span style="color: #8250df">print</span><span style="color: #24292f;background-color: #f6f8fa">(</span><span style="color: #8250df">chr</span><span style="color: #24292f;background-color: #f6f8fa">(</span><span style="color: #24292f;background-color: #f6f8fa">d</span><span style="color: #24292f;background-color: #f6f8fa">[</span><span style="color: #0550ae">78</span><span style="color: #24292f;background-color: #f6f8fa">]</span> <span style="color: #0550ae">+</span> <span style="color: #0550ae">32</span><span style="color: #24292f;background-color: #f6f8fa">))</span> <span style="color: #6e7781"># =&gt; "_" (E3 の 1 文字目)</span>
+</span><span class="codeblock-line"><span style="color: #8250df">print</span><span style="color: #24292f;background-color: #f6f8fa">(</span><span style="color: #8250df">chr</span><span style="color: #24292f;background-color: #f6f8fa">(</span><span style="color: #24292f;background-color: #f6f8fa">d</span><span style="color: #24292f;background-color: #f6f8fa">[</span><span style="color: #0550ae">79</span><span style="color: #24292f;background-color: #f6f8fa">]</span> <span style="color: #0550ae">+</span> <span style="color: #0550ae">32</span><span style="color: #24292f;background-color: #f6f8fa">))</span> <span style="color: #6e7781"># =&gt; "B" (W3 の 1 文字目)</span>
+</span><span class="codeblock-line"><span style="color: #8250df">print</span><span style="color: #24292f;background-color: #f6f8fa">(</span><span style="color: #8250df">chr</span><span style="color: #24292f;background-color: #f6f8fa">(</span><span style="color: #24292f;background-color: #f6f8fa">d</span><span style="color: #24292f;background-color: #f6f8fa">[</span><span style="color: #0550ae">80</span><span style="color: #24292f;background-color: #f6f8fa">]</span> <span style="color: #0550ae">+</span> <span style="color: #0550ae">32</span><span style="color: #24292f;background-color: #f6f8fa">))</span> <span style="color: #6e7781"># =&gt; ";" (E4 の 1 文字目)</span>
+</span><span class="codeblock-line"><span style="color: #8250df">print</span><span style="color: #24292f;background-color: #f6f8fa">(</span><span style="color: #8250df">chr</span><span style="color: #24292f;background-color: #f6f8fa">(</span><span style="color: #24292f;background-color: #f6f8fa">d</span><span style="color: #24292f;background-color: #f6f8fa">[</span><span style="color: #0550ae">81</span><span style="color: #24292f;background-color: #f6f8fa">]</span> <span style="color: #0550ae">+</span> <span style="color: #0550ae">32</span><span style="color: #24292f;background-color: #f6f8fa">))</span> <span style="color: #6e7781"># =&gt; "m" (W4 の 1 文字目)</span>
+</span><span class="codeblock-line"><span style="color: #8250df">print</span><span style="color: #24292f;background-color: #f6f8fa">(</span><span style="color: #8250df">chr</span><span style="color: #24292f;background-color: #f6f8fa">(</span><span style="color: #24292f;background-color: #f6f8fa">d</span><span style="color: #24292f;background-color: #f6f8fa">[</span><span style="color: #0550ae">82</span><span style="color: #24292f;background-color: #f6f8fa">]</span> <span style="color: #0550ae">+</span> <span style="color: #0550ae">32</span><span style="color: #24292f;background-color: #f6f8fa">))</span> <span style="color: #6e7781"># =&gt; "A" (E5 の 1 文字目)</span>
+</span></code></pre>
+              </div>
+              <p>
+                正解と思われる初期シードでは 1 から 9 がこの順番に並んでいるが、順序を無視して探索したとしても、1〜9 のスロットが末尾に連続して現れるようなシードはこの 1 通りしかない。
+              </p>
+              <p>
+                なお、上記のコードで <code>round()</code> (四捨五入) を使っている箇所は、普通 <code>floor()</code> (切り捨て) で実装する。実際に Noita のゲーム内コードでもそう実装されている。当初は chaseBrower 氏も <code>floor((i + 1) * s / (2**31 - 1))</code> で探索していたところ、8/9 が一致して 1 つだけ一致しないシードが見つかったため、<code>round()</code> に切り替えたという経緯のようだ。
+              </p>
+            </section>
+            <section id="section--how-it-was-solved--deck-update-rule">
+              <h3><a href="#section--how-it-was-solved--deck-update-rule">デッキの更新手順の発見</a></h3>
+              <p>
+                初期デッキがわかっても、デッキの混ぜ方がわからなければ 2 文字目以降がわからない。ここで Gus 氏が使ったのが、初期デッキがわかったことで初めて使えるようになる判定法である。
+              </p>
+              <p>
+                初期デッキを <code>D0</code>、スロットの対応表を <code>S</code>、更新手順を <code>U</code> とする。ここで、<code>U</code> は現在のデッキの状態と平文に対応するスロットに依存している。このとき、デッキ暗号のアルゴリズムは次のように書ける。
+              </p>
+              <div class="codeblock">
+                <pre class="highlight" style="background-color:#f5f5f5"><code><span class="codeblock-line"><span style="color: #cf222e">def</span> <span style="color: #8250df">encrypt</span><span style="color: #24292f;background-color: #f6f8fa">(</span><span style="color: #24292f;background-color: #f6f8fa">plaintext</span><span style="color: #24292f;background-color: #f6f8fa">):</span>
+</span><span class="codeblock-line">    <span style="color: #24292f;background-color: #f6f8fa">ciphertext</span> <span style="color: #0550ae">=</span> <span style="color: #24292f;background-color: #f6f8fa">[]</span>
+</span><span class="codeblock-line">    <span style="color: #24292f;background-color: #f6f8fa">d</span> <span style="color: #0550ae">=</span> <span style="color: #24292f;background-color: #f6f8fa">D0</span>
+</span><span class="codeblock-line">    <span style="color: #cf222e">for</span> <span style="color: #24292f;background-color: #f6f8fa">p</span> <span style="color: #0550ae">in</span> <span style="color: #24292f;background-color: #f6f8fa">plaintext</span><span style="color: #24292f;background-color: #f6f8fa">:</span>
+</span><span class="codeblock-line">        <span style="color: #24292f;background-color: #f6f8fa">k</span> <span style="color: #0550ae">=</span> <span style="color: #24292f;background-color: #f6f8fa">S</span><span style="color: #24292f;background-color: #f6f8fa">[</span><span style="color: #24292f;background-color: #f6f8fa">p</span><span style="color: #24292f;background-color: #f6f8fa">]</span>
+</span><span class="codeblock-line">        <span style="color: #24292f;background-color: #f6f8fa">ciphertext</span><span style="color: #24292f;background-color: #f6f8fa">.</span><span style="color: #8250df">append</span><span style="color: #24292f;background-color: #f6f8fa">(</span><span style="color: #24292f;background-color: #f6f8fa">d</span><span style="color: #24292f;background-color: #f6f8fa">[</span><span style="color: #24292f;background-color: #f6f8fa">k</span><span style="color: #24292f;background-color: #f6f8fa">])</span>
+</span><span class="codeblock-line">        <span style="color: #24292f;background-color: #f6f8fa">d</span> <span style="color: #0550ae">=</span> <span style="color: #953800">U</span><span style="color: #24292f;background-color: #f6f8fa">(</span><span style="color: #24292f;background-color: #f6f8fa">d</span><span style="color: #24292f;background-color: #f6f8fa">,</span> <span style="color: #24292f;background-color: #f6f8fa">k</span><span style="color: #24292f;background-color: #f6f8fa">)</span>
+</span><span class="codeblock-line">    <span style="color: #cf222e">return</span> <span style="color: #24292f;background-color: #f6f8fa">ciphertext</span>
+</span></code></pre>
+              </div>
+              <p>
+                <code>D0</code> と <code>U</code> を固定すると、暗号文のそれぞれの文字について「どのスロットから出てきたか」を逆算できる。
+              </p>
+              <div class="codeblock">
+                <pre class="highlight" style="background-color:#f5f5f5"><code><span class="codeblock-line"><span style="color: #24292f;background-color: #f6f8fa">slots</span> <span style="color: #0550ae">=</span> <span style="color: #24292f;background-color: #f6f8fa">[]</span>
+</span><span class="codeblock-line"><span style="color: #24292f;background-color: #f6f8fa">d</span> <span style="color: #0550ae">=</span> <span style="color: #24292f;background-color: #f6f8fa">D0</span>
+</span><span class="codeblock-line"><span style="color: #cf222e">for</span> <span style="color: #24292f;background-color: #f6f8fa">c</span> <span style="color: #0550ae">in</span> <span style="color: #24292f;background-color: #f6f8fa">ciphertext</span><span style="color: #24292f;background-color: #f6f8fa">:</span>
+</span><span class="codeblock-line">    <span style="color: #24292f;background-color: #f6f8fa">k</span> <span style="color: #0550ae">=</span> <span style="color: #24292f;background-color: #f6f8fa">d</span><span style="color: #24292f;background-color: #f6f8fa">.</span><span style="color: #8250df">index</span><span style="color: #24292f;background-color: #f6f8fa">(</span><span style="color: #24292f;background-color: #f6f8fa">c</span><span style="color: #24292f;background-color: #f6f8fa">)</span>  <span style="color: #6e7781"># k := 今のデッキの状態 d において、カード c があるスロット</span>
+</span><span class="codeblock-line">    <span style="color: #24292f;background-color: #f6f8fa">slots</span><span style="color: #24292f;background-color: #f6f8fa">.</span><span style="color: #8250df">append</span><span style="color: #24292f;background-color: #f6f8fa">(</span><span style="color: #24292f;background-color: #f6f8fa">k</span><span style="color: #24292f;background-color: #f6f8fa">)</span>
+</span><span class="codeblock-line">    <span style="color: #24292f;background-color: #f6f8fa">d</span> <span style="color: #0550ae">=</span> <span style="color: #953800">U</span><span style="color: #24292f;background-color: #f6f8fa">(</span><span style="color: #24292f;background-color: #f6f8fa">d</span><span style="color: #24292f;background-color: #f6f8fa">,</span> <span style="color: #24292f;background-color: #f6f8fa">p</span><span style="color: #24292f;background-color: #f6f8fa">)</span>
+</span></code></pre>
+              </div>
+              <p>
+                このような手順で得られるスロットの列 <code>slots</code> が何であるか考えてみよう。<code>slots</code> とは、「平文の各文字を <code>S</code> で数値へ変換したものの並び」であり、これは単一換字式暗号である (<code>S</code> は処理中に変化しないので、<code>slots</code> は「単一の固定の表でもって平文の各文字を暗号文へと置き換えたもの」となる。これは単一換字式暗号そのものだ)。
+              </p>
+              <p>
+                <code>D0</code> が明らかとなった今、<code>U</code> さえ仮定すれば <code>slots</code> を計算できる。そして、正しい <code>U</code> かどうか (厳密には正しそうな <code>U</code> かどうか) は平文すべてを知らなくても判定できる。isomorph の箇所が同じ平文であるなら、正しい <code>U</code> から計算された <code>slots</code> は isomorph では完全に一致する。
+              </p>
+              <p>
+                Gus 氏は、更新の手順を「スロット <code>k</code> によって決まる操作 2 つ」と「<code>k</code> によらず共通の並び替え」の組み合わせと仮定し、それらについて総当たりした。公開されたリポジトリによれば、約 1.3 億通りの手順が探索され、ついに 11 件の当たりが見つかった。それらはすべて同じ操作の別表現であり、これが正解の手順であった。
+              </p>
+              <p>
+                具体的には、その時点のデッキの末尾 (= スロット 82) をスロット <code>k</code> の位置に挿入し (以降のスロットは 1 つ後ろへずれる)、さらにデッキの前半 41 枚と後半 42 枚を交互に並べるというものだ。交互に並べるとは、「後半の 1 枚目、前半の 1 枚目、後半の 2 枚目、前半の 2 枚目、…、前半の 41 枚目、後半の 42 枚目」に並べる操作を指す。
+              </p>
+              <p>
+                まとめると、平文のある 1 文字 <code>p</code> を暗号化する手順は次のとおりになる。
+              </p>
+              <ol>
+                <li>
+                  <code>S</code> から <code>p</code> に対応するスロット <code>k</code> を引く
+                </li>
+                <li>
+                  スロット <code>k</code> にあるカードを出力する
+                </li>
+                <li>
+                  デッキの末尾 (スロット 82) のカードを抜き、スロット <code>k</code> に挿入する
+                  <ul>
+                    <li>
+                      元のスロット <code>k</code> から 81 までのカードは 1 つずつ後ろにずれる
+                    </li>
+                  </ul>
+                </li>
+                <li>
+                  デッキを前半 41 枚と後半 42 枚に分け、後半から始めて 1 枚ずつ交互に並べる
+                  <ul>
+                    <li>
+                      スロット <code>i</code> にあったカードは、スロット <code>(2i + 1) mod 83</code> に移る
+                    </li>
+                  </ul>
+                </li>
+              </ol>
+              <p>
+                Gus 氏の推察としては、メッセージが東西に配置されていることと、それらを番号順にすると E1、W1、E2、… のように互い違いになっていることが、4. の交互にカードを並べる手順を示唆しているのではないか、とのことだ。
+              </p>
+            </section>
+            <section id="section--how-it-was-solved--slot-mapping">
+              <h3><a href="#section--how-it-was-solved--slot-mapping">スロットの対応表</a></h3>
+              <p>
+                ここまでわかれば、あとは対応表 <code>S</code> を見つけるだけだ。これは単一換字式暗号を解くことに相当し、頻度解析といったアプローチを素直に適用できる。
+              </p>
+              <p>
+                E1 の先頭のスロットは次のようになっていた。
+              </p>
+              <div class="codeblock">
+                <pre class="highlight" style="background-color:#f5f5f5"><code><span class="codeblock-line">[74][26][28][69][18][25][6][28][17][7][28][13][11][8][21][28][4][25][14][5][25][24][14][21][28]
+</span></code></pre>
+              </div>
+              <p>
+                0〜25 を英小文字の逆順 (0 = z、25 = a) と仮定して変換すると次のようになる (逆順なのは単にそうしないと意味が通らないため)。
+              </p>
+              <div class="codeblock">
+                <pre class="highlight" style="background-color:#f5f5f5"><code><span class="codeblock-line">[74][26][28][69]hat[28]is[28]more[28]valuable[28]
+</span></code></pre>
+              </div>
+              <p>
+                単語と単語の間にある 28 は空白、<code>hat</code> の前は <code>W</code>、74 は先頭の数字、26 は直後の <code>.</code>、というように埋めていくと、平文 <code>1. What is more valuable </code> が現れる。
+              </p>
+              <p>
+                以降同様にして単一換字式暗号を解けばよい。
+              </p>
+            </section>
+          </section>
+          <section id="section--plaintext">
+            <h2><a href="#section--plaintext">平文</a></h2>
+            <section id="section--plaintext--messages">
+              <h3><a href="#section--plaintext--messages">メッセージ本文</a></h3>
+              <p>
+                最終的に得られた平文はこちら (順番は E1、W1、E2、W2、E3、W3、E4、W4、E5)。<code>1.</code> なども平文の一部。
+              </p>
+              <blockquote>
+                <ul>
+                  <li>
+                    1. What is more valuable gold or the knowledge to make gold? The knowledge to make gold, of course.
+                  </li>
+                  <li>
+                    2. What is more valuable life or the knowledge to create life? The knowledge to create life, of course.
+                  </li>
+                  <li>
+                    3. What is more valuable happiness or the knowledge to create happiness? The knowledge to create happiness, of course.
+                  </li>
+                  <li>
+                    4. If gold has no value, why do seek it? We seek it, so our God can use the riches to gain knowledge. 
+                  </li>
+                  <li>
+                    5. If our lives have no value, why do we live? We live to serve our God, so that our God may gain knowledge through our lives and deaths.
+                  </li>
+                  <li>
+                    6. If happiness has no value, why do we exist? We exist to serve our God, may our God use our empty lives to gain knowledge.
+                  </li>
+                  <li>
+                    7. If our God has no eyes, how can our God see? We must give our eyes to our God, so that our God can see what is true.
+                  </li>
+                  <li>
+                    8. If our God has no hands, how can our God feel? We must give our hands to our God, so that our God can feel the truth.
+                  </li>
+                  <li>
+                    9. If our God has no ears, how can our God hear? We must give our ears to our God, so that our God hear the truth.
+                  </li>
+                </ul>
+              </blockquote>
+              <p>
+                なお、4. の “why do seek it?” は “why do we seek it?”、9. の “so that our God hear” は “so that our God can hear” と思われるが、原文ママ。また、4. の末尾には空白が 1 つ付いているがこれも原文ママ。
+              </p>
+            </section>
+            <section id="section--plaintext--translation">
+              <h3><a href="#section--plaintext--translation">和訳</a></h3>
+              <p>
+                筆者による和訳を載せておく。
+              </p>
+              <blockquote>
+                <ul>
+                  <li>
+                    1. 黄金と黄金を生み出す知識とでは、どちらに価値があるのか。無論黄金を生み出す知識である。
+                  </li>
+                  <li>
+                    2. 生命と生命を創り出す知識とでは、どちらに価値があるのか。無論生命を創り出す知識である。
+                  </li>
+                  <li>
+                    3. 幸福と幸福を創り出す知識とでは、どちらに価値があるのか。無論幸福を創り出す知識である。
+                  </li>
+                  <li>
+                    4. 黄金に価値がないなら、なぜそれを求めるのか。我らは黄金を求める。その富を使い神が知識を得られるように。
+                  </li>
+                  <li>
+                    5. 生命に価値がないなら、なぜ生きるのか。我らは神に仕えるために生きる。我らの生と死を通し神が知識を得られるように。
+                  </li>
+                  <li>
+                    6. 幸福に価値がないなら、なぜ存在するのか。我らは神に仕えるために存在する。我らの空虚な命を使い神が知識を得られるように。
+                  </li>
+                  <li>
+                    7. 神に目がないなら、神はいかにして見るのか。我らの目を神に捧げねばならない。神が真実を見られるように。
+                  </li>
+                  <li>
+                    8. 神に手がないなら、神はいかにして感じるのか。我らの手を神に捧げねばならない。神が真実に触れられるように。
+                  </li>
+                  <li>
+                    9. 神に耳がないなら、神はいかにして聞くのか。我らの耳を神に捧げねばならない。神が真実を聞けるように。
+                  </li>
+                </ul>
+              </blockquote>
+              <p>
+                Noita の隠しメッセージによくある衒学的な文章で、ゲーム上の意味はおそらくない。
+              </p>
+            </section>
+          </section>
+          <section id="section--outro">
+            <h2><a href="#section--outro">おわりに</a></h2>
+            <p>
+              特に解読に貢献していない私がこのような記事を書くのはおこがましいところだが、この暗号について日本語で触れているものはほとんどなく、解読の報の興奮が冷めないうちにと筆を執った。
+            </p>
+            <p>
+              Noita 最大の謎をついに解き明かした oculo 氏や chaseBrower 氏、Gus 氏に加え、Lymm 氏や codewarrior0 氏をはじめとする長年解読に尽力されてきた方々に敬意を表したい。
+            </p>
+          </section>
+          <section id="section--references">
+            <h2><a href="#section--references">参考文献</a></h2>
+            <ul>
+              <li>
+                <a href="https://noita.wiki.gg/wiki/Eye_Messages" rel="noreferrer" target="_blank">Noita wiki の記事 (英語版)</a>
+              </li>
+              <li>
+                <a href="https://noita.wiki.gg/ja/wiki/%E7%9B%AE%E3%81%AE%E3%83%A1%E3%83%83%E3%82%BB%E3%83%BC%E3%82%B8" rel="noreferrer" target="_blank">Noita wiki の記事 (日本語版)</a>
+                <ul>
+                  <li>
+                    日本語版の記事は私が今年の 10 月に翻訳したのだが、そのわずか 2 ヶ月後に解かれるとは驚き
+                  </li>
+                </ul>
+              </li>
+              <li>
+                <a href="https://github.com/Amon0x/noita-eyes" rel="noreferrer" target="_blank">Amon0x/noita-eyes</a>
+              </li>
+              <li>
+                <a href="https://github.com/camelCase12/noita-brief" rel="noreferrer" target="_blank">camelCase12/noita-brief</a>
+              </li>
+              <li>
+                <a href="https://github.com/Lymm37/eye-messages/wiki" rel="noreferrer" target="_blank">Lymm37/eye-messages</a>
+              </li>
+              <li>
+                <a href="https://x.com/oculo_/status/2129111067934773317" rel="noreferrer" target="_blank">oculo 氏の X の投稿 (解読証明)</a>
+              </li>
+            </ul>
+          </section>
+          <section class="footnotes">
+            <div class="footnote" id="footnote--1">
+              <a href="#footnoteref--1">1. </a>
+              <p>
+                Noita をプレイしたことがない？そんなあなたに <a class="url" href="https://store.steampowered.com/app/881100/Noita/" rel="noreferrer" target="_blank">https://store.steampowered.com/app/881100/Noita/</a>
+              </p>
+            </div>
+            <div class="footnote" id="footnote--2">
+              <a href="#footnoteref--2">2. </a>
+              <p>
+                各メッセージはパラレルワールドに生成される (「パラレルワールドって何」というプレイヤーの方は記憶を消してください)。東パラレル 1 と西パラレル 1 のランダムな座標に配置され、E5 以外は東西で同じ位置にある (あるシードで E1 が湖の上にあったとしたら、W1 も湖の上にある)
+              </p>
+            </div>
+            <div class="footnote" id="footnote--3">
+              <a href="#footnoteref--3">3. </a>
+              <p>
+                具体的には、数値に 32 を足して ASCII として解釈したもの
+              </p>
+            </div>
+          </section>
+        </div>
+      </article>
+    </main>
+    <footer class="footer">
+      &copy; 2021-2026 nsfisis
+    </footer>
+  </body>
+</html>
