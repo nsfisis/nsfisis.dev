@@ -7,7 +7,15 @@
   <author>
     <name>nsfisis</name>
   </author>
-  <updated>2026-12-17T00:00:00+09:00</updated>
+  <updated>2026-12-22T00:00:00+09:00</updated>
+  <entry>
+    <id>urn:uuid:8997f472-c53b-49ae-b5c4-a261d068f3cc</id>
+    <link rel="alternate" href="https://blog.nsfisis.dev/posts/2026-12-22/nandoku-2026-magi/"></link>
+    <title>難読プログラミング言語デザインコンテストで 2 位に入賞した</title>
+    <summary>2026 年 難読プログラミング言語デザインコンテストに言語「MAGI」を応募し 2 位となった。</summary>
+    <published>2026-12-22T00:00:00+09:00</published>
+    <updated>2026-12-22T00:00:00+09:00</updated>
+  </entry>
   <entry>
     <id>urn:uuid:897df23f-6e27-4d33-b094-5f9f66c7d086</id>
     <link rel="alternate" href="https://blog.nsfisis.dev/posts/2026-12-17/noita-eye-messages-was-solved/"></link>

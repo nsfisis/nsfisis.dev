@@ -1,0 +1,1 @@
+../../../../content/posts/2026-12-22/nandoku-2026-magi.md

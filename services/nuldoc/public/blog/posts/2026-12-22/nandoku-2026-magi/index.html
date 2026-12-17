@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="ja-JP">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="author" content="nsfisis">
+    <meta name="copyright" content="&copy; 2026 nsfisis">
+    <meta name="description" content="2026 年 難読プログラミング言語デザインコンテストに言語「MAGI」を応募し 2 位となった。">
+    <meta name="keywords" content="難解言語">
+    <meta property="og:type" content="article">
+    <meta property="og:title" content="難読プログラミング言語デザインコンテストで 2 位に入賞した｜REPL: Rest-Eat-Program Loop">
+    <meta property="og:description" content="2026 年 難読プログラミング言語デザインコンテストに言語「MAGI」を応募し 2 位となった。">
+    <meta property="og:site_name" content="REPL: Rest-Eat-Program Loop">
+    <meta property="og:locale" content="ja_JP">
+    <meta name="Hatena::Bookmark" content="nocomment">
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    <title>難読プログラミング言語デザインコンテストで 2 位に入賞した｜REPL: Rest-Eat-Program Loop</title>
+    <link rel="stylesheet" href="/style.css?h=607248f1ed835aff063245bb1e517936">
+  </head>
+  <body class="single">
+    <header class="header">
+      <div class="site-brand">
+        <div class="site-logo">
+          <a href="https://nsfisis.dev/">nsfisis.dev</a>
+        </div>
+        <div class="site-name">
+          REPL: Rest-Eat-Program Loop
+        </div>
+      </div>
+      <nav class="nav">
+        <ul>
+          <li>
+            <a href="https://about.nsfisis.dev/">About</a>
+          </li>
+          <li>
+            <a aria-current="true" href="https://blog.nsfisis.dev/posts/">Blog</a>
+          </li>
+          <li>
+            <a href="https://slides.nsfisis.dev/slides/">Slides</a>
+          </li>
+          <li>
+            <a href="https://repos.nsfisis.dev/">Repos</a>
+          </li>
+        </ul>
+      </nav>
+    </header>
+    <main class="main">
+      <article class="post-single">
+        <header class="post-header">
+          <h1 class="post-title">難読プログラミング言語デザインコンテストで 2 位に入賞した</h1>
+          <ul class="post-tags">
+            <li class="tag">
+              <a class="tag-inner" href="/tags/esolang/">難解言語</a>
+            </li>
+          </ul>
+        </header>
+        <nav class="toc">
+          <h2>目次</h2>
+          <ul>
+            <li>
+              <a href="#section--intro">はじめに</a>
+            </li>
+            <li>
+              <a href="#section--contest">難読プログラミング言語デザインコンテストとは</a>
+            </li>
+            <li>
+              <a href="#section--magi">MAGI</a>
+              <ul>
+                <li>
+                  <a href="#section--magi--execution-model">実行モデル</a>
+                </li>
+                <li>
+                  <a href="#section--magi--syntax">構文</a>
+                </li>
+                <li>
+                  <a href="#section--magi--examples">例</a>
+                </li>
+                <li>
+                  <a href="#section--magi--assembler">アセンブラ</a>
+                </li>
+                <li>
+                  <a href="#section--magi--elvm">ELVM バックエンド</a>
+                </li>
+              </ul>
+            </li>
+            <li>
+              <a href="#section--process">制作の流れ</a>
+            </li>
+            <li>
+              <a href="#section--outro">おわりに</a>
+            </li>
+          </ul>
+        </nav>
+        <div class="post-content">
+          <section id="changelog">
+            <h2><a href="#changelog">更新履歴</a></h2>
+            <ol>
+              <li class="revision">
+                <time datetime="2026-12-22">2026-12-22</time>: 公開
+              </li>
+            </ol>
+          </section>
+          <section id="section--intro">
+            <h2><a href="#section--intro">はじめに</a></h2>
+            <p>
+              2026 年 6 月から 10 月にかけて開催された <a href="https://yhara.github.io/nandoku/" rel="noreferrer" target="_blank">2026 年 難読プログラミング言語デザインコンテスト</a> に「MAGI」という言語を応募して 2 位をいただいた。
+            </p>
+          </section>
+          <section id="section--contest">
+            <h2><a href="#section--contest">難読プログラミング言語デザインコンテストとは</a></h2>
+            <p>
+              難読プログラミング言語デザインコンテストは、新しく開発した難読言語を品評するコンテストである。ここで「難読プログラミング言語 (あるいは難解プログラミング言語)」とは、<em>読みづらい</em>または<em>書きづらい</em>プログラミング言語である。通常のプログラミング言語が読みやすく書きやすいようにデザインされるのに対し、難読言語は真逆を目指して設計される。有名どころは <a href="https://ja.wikipedia.org/wiki/Brainfuck" rel="noreferrer" target="_blank">Brainf*ck</a> や <a href="https://ja.wikipedia.org/wiki/Malbolge" rel="noreferrer" target="_blank">Malbolge</a>、<a href="https://ja.wikipedia.org/wiki/Whitespace" rel="noreferrer" target="_blank">Whitespace</a>、<a href="https://ja.wikipedia.org/wiki/Piet" rel="noreferrer" target="_blank">Piet</a> などだろうか。
+            </p>
+            <p>
+              コンテストの開催趣旨は以下のとおり (公式サイトより引用)。
+            </p>
+            <blockquote>
+              <p>
+                近年、AI支援プログラミングの重要性が高まり続ける中、プログラミング言語にも新しいアイデアが求められています。可読性という枷が外された世界では、どのような言語が存在し得るでしょうか。
+              </p>
+              <p>
+                ここに、2026年難読プログラミング言語デザインコンテストを開催いたします。本コンテストは、構文・意味論・可読性についての我々の常識に挑戦するプログラミング言語、すなわち考えさせたり、笑わせたり、正気を疑わせたりするような言語を讃えるものです。
+              </p>
+            </blockquote>
+            <p>
+              2026 年 6 月 1 日から 10 月 1 日にかけて募集され、12 月に結果が発表された。受賞作品の一覧とそれぞれの (応募時の) ソースコードは <a href="https://github.com/yhara/nandoku" rel="noreferrer" target="_blank">yhara/nandoku</a> で公開されている。
+            </p>
+          </section>
+          <section id="section--magi">
+            <h2><a href="#section--magi">MAGI</a></h2>
+            <p>
+              私の応募した言語、MAGI (Multi-Agent General Intelligence) を紹介する。
+            </p>
+            <p>
+              MAGI は、3 台の VM がそれぞれ独立にソースコードを実行し、プログラムカウンタを多数決で、出力を全会一致で決める言語である。ソースコードには 2 台分の命令しか書かれておらず、3 台目が実行するのは、記載された 2 つの命令コードを XOR した命令となる。
+            </p>
+            <p>
+              名前の元ネタは、<a href="https://ja.wikipedia.org/wiki/%E6%96%B0%E4%B8%96%E7%B4%80%E3%82%A8%E3%83%B4%E3%82%A1%E3%83%B3%E3%82%B2%E3%83%AA%E3%82%AA%E3%83%B3" rel="noreferrer" target="_blank">『新世紀エヴァンゲリオン』</a>に登場する、3 台のシステムの合議制により判断をおこなうスーパーコンピュータ MAGI である。
+            </p>
+            <p>
+              リポジトリは <a href="https://github.com/nsfisis/magi-esolang" rel="noreferrer" target="_blank">nsfisis/magi-esolang</a> にある。
+            </p>
+            <section id="section--magi--execution-model">
+              <h3><a href="#section--magi--execution-model">実行モデル</a></h3>
+              <p>
+                3 台の VM を M、B、C と呼ぶ (それぞれ「Melchior」「Balthasar」「Casper」の略で、同じく元ネタはエヴァの MAGI。さらにその元ネタは<a href="https://ja.wikipedia.org/wiki/%E6%9D%B1%E6%96%B9%E3%81%AE%E4%B8%89%E5%8D%9A%E5%A3%AB" rel="noreferrer" target="_blank">東方の三賢者</a>)。単体では単純なスタックマシンになっており、それぞれが固有の独立したスタックを持つ。
+              </p>
+              <p>
+                命令セットは次の 8 つ (3 台で共通)。
+              </p>
+              <ul>
+                <li>
+                  <code>OUT</code>: スタックトップを出力しようとする
+                </li>
+                <li>
+                  <code>ONE</code>: スタックに 1 を push する
+                </li>
+                <li>
+                  <code>DUP</code>: スタックトップを複製する
+                </li>
+                <li>
+                  <code>ROT</code>: スタックから 1 つ pop し、その値を <code>n</code> とする。深さ <code>n</code> にある要素がスタックトップに来るよう回転させる
+                </li>
+                <li>
+                  <code>POP</code>: スタックから pop する
+                </li>
+                <li>
+                  <code>IN</code>: 標準入力から 1 バイト読み出してスタックに push する
+                </li>
+                <li>
+                  <code>JZ</code>: スタックから 2 つ pop し、それぞれ <code>t</code>、<code>c</code> とする。<code>c</code> が 0 なら現在位置 + <code>t</code> にジャンプしようとする
+                </li>
+                <li>
+                  <code>SUB</code>: スタックから 2 つ pop し、それぞれ <code>b</code>、<code>a</code> とする。<code>a - b</code> を push する
+                </li>
+              </ul>
+              <p>
+                実行の各ステップは以下のように進んでいく。
+              </p>
+              <ol>
+                <li>
+                  それぞれの VM が自身の命令を自らのスタックに対して実行する
+                </li>
+                <li>
+                  その結果を受けて、各 VM が「次のプログラムカウンタ」と「出力結果」を提案する
+                </li>
+                <li>
+                  3 台で投票をおこなう
+                  <ul>
+                    <li>
+                      「次のプログラムカウンタ」を多数決で決める。2 台以上の結果が一致するとその位置へジャンプする。3 台とも違えばエラーとして実行が停止する
+                    </li>
+                    <li>
+                      「出力結果」を全会一致で決める。3 台が同じバイトを提案したときだけ出力され、そうでなければそのまま無視される
+                    </li>
+                  </ul>
+                </li>
+              </ol>
+              <p>
+                投票の結果によらず、すでに実行した操作は巻き戻らない。
+              </p>
+            </section>
+            <section id="section--magi--syntax">
+              <h3><a href="#section--magi--syntax">構文</a></h3>
+              <p>
+                各命令には、M が利用する記号 (M 系列) と B が利用する記号 (B 系列) の 2 種類が割り当てられている。
+              </p>
+              <table>
+                <thead>
+                  <tr>
+                    <th>
+                      命令
+                    </th>
+                    <th>
+                      コード
+                    </th>
+                    <th>
+                      M 系列
+                    </th>
+                    <th>
+                      B 系列
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>
+                      <code>OUT</code>
+                    </td>
+                    <td>
+                      0
+                    </td>
+                    <td>
+                      <code>.</code>
+                    </td>
+                    <td>
+                      <code>;</code>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td>
+                      <code>ONE</code>
+                    </td>
+                    <td>
+                      1
+                    </td>
+                    <td>
+                      <code>+</code>
+                    </td>
+                    <td>
+                      <code>*</code>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td>
+                      <code>DUP</code>
+                    </td>
+                    <td>
+                      2
+                    </td>
+                    <td>
+                      <code>=</code>
+                    </td>
+                    <td>
+                      <code>&amp;</code>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td>
+                      <code>ROT</code>
+                    </td>
+                    <td>
+                      3
+                    </td>
+                    <td>
+                      <code>@</code>
+                    </td>
+                    <td>
+                      <code>%</code>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td>
+                      <code>POP</code>
+                    </td>
+                    <td>
+                      4
+                    </td>
+                    <td>
+                      <code>_</code>
+                    </td>
+                    <td>
+                      <code>^</code>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td>
+                      <code>IN</code>
+                    </td>
+                    <td>
+                      5
+                    </td>
+                    <td>
+                      <code>,</code>
+                    </td>
+                    <td>
+                      <code>$</code>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td>
+                      <code>JZ</code>
+                    </td>
+                    <td>
+                      6
+                    </td>
+                    <td>
+                      <code>?</code>
+                    </td>
+                    <td>
+                      <code>!</code>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td>
+                      <code>SUB</code>
+                    </td>
+                    <td>
+                      7
+                    </td>
+                    <td>
+                      <code>-</code>
+                    </td>
+                    <td>
+                      <code>~</code>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+              <p>
+                VM M はソースコードに書かれた M 系列の記号だけを、VM B は B 系列の記号だけを命令列として実行する。VM C が実行するのは、M と B の命令コードを XOR した命令である。例えば、M が <code>ONE</code>、B が <code>DUP</code> を実行するとき、C は <code>ROT</code> (<code>3 = 1 xor 2</code>) を実行する。
+              </p>
+            </section>
+            <section id="section--magi--examples">
+              <h3><a href="#section--magi--examples">例</a></h3>
+              <p>
+                ジャンプには多数決、出力には全会一致が必要であるにもかかわらず、3 台すべてに直接命令を下すことはできない。どのようにコードを書けばよいだろうか。仕様から、次のような事実がわかる。
+              </p>
+              <ul>
+                <li>
+                  3 台が同じ命令を実行できるのは <code>OUT</code> のみ (<code>0 xor 0 = 0</code>)
+                  <ul>
+                    <li>
+                      というよりむしろそうできるように <code>OUT</code> をコード 0 に割り当てているのだが
+                    </li>
+                  </ul>
+                </li>
+                <li>
+                  逆に 1 台だけが <code>OUT</code> なら、その出力は必ず不採用となるので何も起きない。実質的に NOP 命令として使える
+                </li>
+                <li>
+                  2 台に同じ命令を実行させると、残りの 1 台は <code>OUT</code> になる (<code>n xor n = 0</code>)
+                  <ul>
+                    <li>
+                      単独の <code>OUT</code> は NOP なので、2 台に同じ命令を出すことは 2 台<em>だけ</em>に同じ命令を出すことに等しい
+                    </li>
+                  </ul>
+                </li>
+              </ul>
+              <p>
+                これを踏まえて、3 台すべてで <code>SUB</code> を 1 回ずつ実行させるコードを見てみよう。
+              </p>
+              <div class="codeblock">
+                <pre class="highlight" style="background-color:#f5f5f5"><code><span class="codeblock-line">.~.*-^
+</span></code></pre>
+              </div>
+              <p>
+                このソースコードは 6 文字あるので 3 ステップからなる。実行トレースは次のとおり (実行された命令と実行後のスタックの状態)。
+              </p>
+              <table>
+                <thead>
+                  <tr>
+                    <th>
+                      ソース
+                    </th>
+                    <th>
+                      M
+                    </th>
+                    <th>
+                      B
+                    </th>
+                    <th>
+                      C
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>
+                      <code>.~</code>
+                    </td>
+                    <td>
+                      <code>OUT</code> <code>[]</code>
+                    </td>
+                    <td>
+                      <code>SUB</code> <code>[0]</code>
+                    </td>
+                    <td>
+                      <code>SUB</code> <code>[0]</code>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td>
+                      <code>.*</code>
+                    </td>
+                    <td>
+                      <code>OUT</code> <code>[]</code>
+                    </td>
+                    <td>
+                      <code>ONE</code> <code>[0 1]</code>
+                    </td>
+                    <td>
+                      <code>ONE</code> <code>[0 1]</code>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td>
+                      <code>-^</code>
+                    </td>
+                    <td>
+                      <code>SUB</code> <code>[0]</code>
+                    </td>
+                    <td>
+                      <code>POP</code> <code>[0]</code>
+                    </td>
+                    <td>
+                      <code>ROT</code> <code>[0]</code>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+              <ol>
+                <li>
+                  B と C が <code>SUB</code> を実行する。M は何もしない
+                </li>
+                <li>
+                  B と C が 1 を push する。M は何もしない
+                </li>
+                <li>
+                  M が <code>SUB</code> を実行する。B は <code>POP</code> で先ほど push した 1 を pop する。C は <code>ROT</code> で 1 を pop して「深さ 1 の要素を先頭へ回転」、つまり何もしない (<code>ROT</code> 命令において深さ 1 はスタックトップを指す)
+                </li>
+              </ol>
+              <p>
+                これにより、M も B も C も <code>SUB</code> をちょうど 1 回実行したことになる。上述のとおり、2 台に特定の命令を実行させるのは簡単だが、1 台になると途端に難しくなる。ここでは 2 ステップ目でわざと B、C にゴミデータを push させることで、3 ステップ目に実行される <code>POP</code> と <code>ROT</code> を無害化している。
+              </p>
+            </section>
+            <section id="section--magi--assembler">
+              <h3><a href="#section--magi--assembler">アセンブラ</a></h3>
+              <p>
+                このような調整を手でやり続けるのは現実的でないので、アセンブラを用意した。このアセンブラは、与えられた命令を 3 台すべてに 1 回ずつ適用するような手順を探索して展開する。先ほどの <code>SUB</code> → <code>.~.*-^</code> への展開のような作業を自動的におこなうのである。
+              </p>
+              <p>
+                展開のアルゴリズムとしては幅優先探索を用いている。3 台の VM それぞれについて「命令列をどこまで実行したか」と「スタックトップに抱えているゴミデータ」を状態とし、全 VM が命令列を最後まで実行し、かつゴミを抱えていない状態までの最短経路を探す。ゴミデータを調整する手段としては、例えば次のようなものがある。
+              </p>
+              <ul>
+                <li>
+                  <code>ONE</code>: 1 をゴミとして push する
+                </li>
+                <li>
+                  <code>SUB</code>: 2 つのゴミを 1 つにする
+                </li>
+                <li>
+                  <code>POP</code>: ゴミを pop する
+                </li>
+                <li>
+                  <code>JZ</code>: ゴミを 2 つ pop する (1 台だけで <code>JZ</code> を実行すると多数決で負けるのでジャンプしない)
+                </li>
+              </ul>
+              <p>
+                これらを使って与えた命令の実行とゴミデータの調整をおこなっていき、最短の手順を探す (探索空間を減らすためにある程度の長さで区切って探索するので、文字どおりの最短手順になるわけではない)。
+              </p>
+              <p>
+                Hello world はこんな感じ。
+              </p>
+              <div class="codeblock">
+                <pre class="highlight" style="background-color:#f5f5f5"><code><span class="codeblock-line">.*.&amp;.&amp;.~+;=*=%-;+*-~.*.~.*+;-~.*+~-;+;-;.*.~.*+;-~.*+~-;+;-;.*.~
+</span><span class="codeblock-line">.~+;.&amp;-;.*-*=;+;+;.~.*.*-;.*+*+!-~+*-~.*.~.%.*+&amp;-;+!@*@%-~-~=&amp;.*
+</span><span class="codeblock-line">.*.~+;+;-;+*+*-~.*.~+;-;.*+&amp;-^.~@%-~.~.&amp;.*.*-;=&amp;+;+;.%-~+*.*.~.*
+</span><span class="codeblock-line">+;-~.*+~-;+;-;.*@*-%-%.%.~.~.&amp;.*.~.*=;+;-~+*-*+!.*.*-%.~.*.~.*+;
+</span><span class="codeblock-line">-~+&amp;-;=;.*.*@^.%.%.;.*.*.~+;+*-;+;-~+*.~.*.~.*-;+;-~+;-*+;.*-%.~
+</span><span class="codeblock-line">.*.~.*+;-~+&amp;-;=;.*.*.~+;+;-;+*+*-~.*.~+;-;.*+&amp;-^.~@%-~.~.&amp;.*.*-;
+</span><span class="codeblock-line">=&amp;+;+;.%-~+*.*.~.*+;-~.*+~-;+;-;.%.~.~.*@;-~-~+;-;-;.;.*.*.~+;+*
+</span><span class="codeblock-line">-;+;-~+*.~.*.~.*-;+;-~+;-*+;.~.*-;+;.~-;+*-~-~.;.;.*.*.~+;+*-;+;
+</span><span class="codeblock-line">-~+*.~.*-;+;+&amp;@^-~-~.;.&amp;.&amp;=*.*=%@^-%.~.;.&amp;.*.~.*=;+;-~+*-*+!.*.~
+</span><span class="codeblock-line">.*.~.*-;+;-~+;-*+;.~.*.~.*-;+;-~+;-*+;.~.*.~.*-;+;-~+;-*+;.*-%.~
+</span><span class="codeblock-line">.;.&amp;.%.&amp;.%=;@&amp;=;@*=^+*.*.~.*+;-;+;+*-~+*.~.*.~.%-;+;-~@;-;-~.*+;
+</span><span class="codeblock-line">+&amp;@^-~.;.*.*_%.%.^.;.*.*.~+;+*-;+;-~+*.~.*-;+;+&amp;@^-~-~.;.*.~.*+;
+</span><span class="codeblock-line">-~.*+~-;+;-;.*.~.*+;-~.*+~-;+;-;.;.*.~.*+;-~.*+~-;+;-;.*.~.*+;-~
+</span><span class="codeblock-line">.*+~-;+;-;.*.~+;-;+*-~.;.^.~.*_~-~+;-;-;.;.*.&amp;.&amp;.~+;=*=%-;+*-~.*
+</span><span class="codeblock-line">.~.*+;-~.*+~-;+;-;.*.~.*+;-~.*+~-;+;-;.*.~.*.*+&amp;-;+!-~-~.;
+</span></code></pre>
+              </div>
+              <p>
+                なお、アセンブラで変換したナイーブなバージョンは上記のとおりだが、AI に縮めさせたところ、次のような hello world が作られた (空白を含めずに数えて 954 バイト → 556 バイト)。
+              </p>
+              <div class="codeblock">
+                <pre class="highlight" style="background-color:#f5f5f5"><code><span class="codeblock-line">.&amp;.*.~.*.~.*.~.*?*=;+%-~+&amp;-;.&amp;+%-~+*-^=;=&amp;@&amp;-%=;.&amp;=&amp;@;=&amp;=%=^.~.~
+</span><span class="codeblock-line">.&amp;.&amp;.&amp;@*_~-^-;=&amp;=&amp;=;=;@;@;-;=;=%@%@~.&amp;.&amp;-%.%.~=&amp;=&amp;@%-;-~-~.~.;-;
+</span><span class="codeblock-line">+;-;=&amp;+%-~+*-~+;-;=&amp;.*.~.*.~=;=;=;@*@;-~=&amp;+&amp;@&amp;@&amp;-%-%.~.&amp;.%.~.~.;
+</span><span class="codeblock-line">-;=&amp;+%+;.~@&amp;-;.*.~+*-~+*-~=&amp;+*-~=&amp;@%.&amp;=&amp;=%.~@*-^.&amp;+%@;.~=;@;-;.;
+</span><span class="codeblock-line">.;+*+*-!.*+*-~+*.~.*.~.*-;+;-;-~.~.&amp;=&amp;=;.;+&amp;@^@%-~=;=;=&amp;.&amp;.&amp;=&amp;.;
+</span><span class="codeblock-line">@%=&amp;=&amp;.%@*+%_~-;=;+;-;+;-;=&amp;@*-~=*.~=&amp;@%-~.&amp;.&amp;.%.~.;=;@;-;-;.&amp;=%
+</span><span class="codeblock-line">+~-~.&amp;.*.~.;.%.&amp;@*.%=&amp;=%@~-;.;=;.&amp;=&amp;+*+*-~.*=;-;+;-;+;-~+*.~.*-~
+</span><span class="codeblock-line">-;.~.;@;+;_%+*-~.*.~+*-~+;-;.;_;+;@^+*-~.&amp;.&amp;.%.~=;=;@;-;=&amp;=&amp;@%-~
+</span><span class="codeblock-line">.;.*+;+*-~+*-~=&amp;+*.~.*-;@*-!-;.%.~.~.;.*-%~;
+</span></code></pre>
+              </div>
+            </section>
+            <section id="section--magi--elvm">
+              <h3><a href="#section--magi--elvm">ELVM バックエンド</a></h3>
+              <p>
+                自作言語を作るならやっておきたいことがある。セルフホストだ (ところで、コンテストの他の入賞作品にはセルフホストしている言語はなかったようだ。少し意外)。
+              </p>
+              <p>
+                アセンブラを使っても自力で書くのは非現実的なので、<a href="https://github.com/shinh/ELVM" rel="noreferrer" target="_blank">ELVM</a> を使ってセルフホストした。ELVM は難読言語版 LLVM のようなもので、C で書かれたプログラムを様々な難読言語へとコンパイルできる。これに MAGI バックエンドを追加し、C で書いた MAGI の処理系をコンパイルすることで、MAGI を MAGI で動かせるようにした。
+              </p>
+              <p>
+                MAGI 上で MAGI を動かし、その上で MAGI の FizzBuzz を動かすと、私のマシンでは 1 時間ほどかかった。
+              </p>
+            </section>
+          </section>
+          <section id="section--process">
+            <h2><a href="#section--process">制作の流れ</a></h2>
+            <p>
+              ここからは、コンテストへの応募にあたりどのように言語の設計を進めたかについて述べる。
+            </p>
+            <p>
+              昨今は猫も杓子も AI ということで、AI でアイデア出しをおこなってみた。
+            </p>
+            <p>
+              前提として、難読言語のアイデアはそのほとんどが既出である。したがって、まずはあるアイデアが既出かどうかを判定できるようにした。難読言語を集めた wiki、<a href="https://esolangs.org/" rel="noreferrer" target="_blank">Esolang wiki</a> のダンプを使って既存の言語のデータベースを用意し、AI にそれぞれを「ソースコードが別の何かに見える」「実行順が特殊」といったようにアイデアの類型で分類させた。
+            </p>
+            <p>
+              その後、AI に案を 100 個作らせ、それらすべてに人間がフィードバックした。ボツの理由は評価基準としてまとめ、その基準を満たすものをもう 100 個作らせた。このプロセスを回し、累計で 500 個の案を作らせた。
+            </p>
+            <p>
+              しかしながら、AI が出した案は最終的にすべてボツになった。MAGI はコンテストと関係なく私が前から持っていたアイデアである。命令セットなどの細かい仕様についても最初は AI にやらせてみたが、センスを感じなかったので結局自分で決めた。
+            </p>
+            <p>
+              とはいえ、この短期間で ELVM によるセルフホストまでできたのは AI エージェントの力によるところが圧倒的に大きい。
+            </p>
+          </section>
+          <section id="section--outro">
+            <h2><a href="#section--outro">おわりに</a></h2>
+            <p>
+              先述のとおり、MAGI 自体はいつか作ろうと思っていた言語ではあるが、うってつけの機会をいただいたことで実際に形にすることができた。このような楽しい催しを開いていただけたこと、また 2 位に選出いただけたことに感謝したい。
+            </p>
+            <p>
+              他の入賞作品にも魅力的なものが多いので、ぜひそちらもご覧いただきたい。
+            </p>
+          </section>
+        </div>
+      </article>
+    </main>
+    <footer class="footer">
+      &copy; 2021-2026 nsfisis
+    </footer>
+  </body>
+</html>
