@@ -1,0 +1,13 @@
+[slide]
+uuid = "3e9d68f0-a82d-4a3b-a1d7-3b34c865f9ae"
+title = "難読プログラミング言語デザインコンテスト"
+event = "PHPer大忘LT会 2026"
+talkType = "LT"
+link = "/slides/2026-12-18/phperbiglt-2026/slides.pdf"
+tags = [
+    "esolang",
+]
+
+[[slide.revisions]]
+date = "2026-12-18"
+remark = "登壇"

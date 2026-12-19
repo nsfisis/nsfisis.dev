@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom">
+  <id>tag:slides.nsfisis.dev,2021:tag-esolang</id>
+  <title>タグ「難解言語」一覧｜nsfisis’s slides</title>
+  <link rel="alternate" href="https://slides.nsfisis.dev/tags/esolang/"></link>
+  <link rel="self" href="https://slides.nsfisis.dev/tags/esolang/atom.xml"></link>
+  <author>
+    <name>nsfisis</name>
+  </author>
+  <updated>2026-12-18T00:00:00+09:00</updated>
+  <entry>
+    <id>urn:uuid:3e9d68f0-a82d-4a3b-a1d7-3b34c865f9ae</id>
+    <link rel="alternate" href="https://slides.nsfisis.dev/slides/2026-12-18/phperbiglt-2026/"></link>
+    <title>難読プログラミング言語デザインコンテスト</title>
+    <summary>PHPer大忘LT会 2026 (LT)</summary>
+    <published>2026-12-18T00:00:00+09:00</published>
+    <updated>2026-12-18T00:00:00+09:00</updated>
+  </entry>
+</feed>
