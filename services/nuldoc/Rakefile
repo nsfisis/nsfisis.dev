@@ -28,6 +28,12 @@ task :new, [:type] do |_t, args|
   Nuldoc::Commands::New.run(config, type: args[:type], date: nil)
 end
 
+desc 'Publish a draft'
+task :publish, [:date] do |_t, args|
+  config = Nuldoc::ConfigLoader.load_config(Nuldoc::ConfigLoader.default_config_path)
+  Nuldoc::Commands::Publish.run(config, date: args[:date])
+end
+
 desc 'Benchmark the build'
 task :bench do
   sh 'hyperfine', '--warmup', '1', 'rake build'

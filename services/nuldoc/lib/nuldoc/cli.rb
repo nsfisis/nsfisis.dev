@@ -37,9 +37,21 @@ module Nuldoc
       end
     end
 
+    class PublishCommand < Dry::CLI::Command
+      desc 'Publish a draft'
+
+      argument :date, required: true, desc: 'Date (YYYY-MM-DD)'
+
+      def call(date:, **)
+        config = ConfigLoader.load_config(ConfigLoader.default_config_path)
+        Commands::Publish.run(config, date: date)
+      end
+    end
+
     register 'build', BuildCommand
     register 'serve', ServeCommand
     register 'new', NewCommand
+    register 'publish', PublishCommand
 
     def self.call
       Dry::CLI.new(self).call

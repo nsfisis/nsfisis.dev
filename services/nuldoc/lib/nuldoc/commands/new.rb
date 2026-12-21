@@ -25,9 +25,10 @@ module Nuldoc
         ymd = date || Time.now.strftime('%Y-%m-%d')
 
         dir_path = type == 'post' ? 'posts' : 'slides'
-        filename = type == 'post' ? 'TODO.md' : 'TODO.toml'
+        ext = type == 'post' ? '.md' : '.toml'
 
-        dest_file_path = File.join(Dir.pwd, @config.locations.content_dir, dir_path, ymd, filename)
+        draft_dir = File.join(Dir.pwd, @config.locations.content_dir, dir_path, Draft::DIR_NAME)
+        dest_file_path = unique_file_path(draft_dir, 'TODO', ext)
         FileUtils.mkdir_p(File.dirname(dest_file_path))
         File.write(dest_file_path, template(type, ymd))
 
@@ -36,6 +37,16 @@ module Nuldoc
       end
 
       private
+
+      def unique_file_path(dir, basename, ext)
+        path = File.join(dir, "#{basename}#{ext}")
+        n = 2
+        while File.exist?(path)
+          path = File.join(dir, "#{basename}-#{n}#{ext}")
+          n += 1
+        end
+        path
+      end
 
       def template(type, date)
         uuid = SecureRandom.uuid

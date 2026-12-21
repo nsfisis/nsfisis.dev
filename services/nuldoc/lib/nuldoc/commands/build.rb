@@ -43,7 +43,7 @@ module Nuldoc
 
       def build_post_pages
         source_dir = File.join(Dir.pwd, @config.locations.content_dir, 'posts')
-        post_files = Dir.glob(File.join(source_dir, '**', '*.md'))
+        post_files = content_files(source_dir, '*.md')
         posts = post_files.map do |file|
           doc = MarkdownParser.new(file, @config).parse
           Generators::Post.new(doc, @config).generate
@@ -70,7 +70,7 @@ module Nuldoc
 
       def build_slide_pages
         source_dir = File.join(Dir.pwd, @config.locations.content_dir, 'slides')
-        slide_files = Dir.glob(File.join(source_dir, '**', '*.toml'))
+        slide_files = content_files(source_dir, '*.toml')
         slides = slide_files.map do |file|
           slide = SlideParser.new(file).parse
           Generators::Slide.new(slide, @config).generate
@@ -183,7 +183,7 @@ module Nuldoc
         content_dir = File.join(Dir.pwd, @config.locations.content_dir, 'posts')
         dest_dir = File.join(Dir.pwd, @config.locations.dest_dir, 'blog')
 
-        Dir.glob(File.join(content_dir, '**', '*')).each do |path|
+        content_files(content_dir, '*').each do |path|
           next unless File.file?(path)
           next if path.end_with?('.md', '.toml', '.pdf')
 
@@ -197,7 +197,7 @@ module Nuldoc
         content_dir = File.join(Dir.pwd, @config.locations.content_dir, 'slides')
         dest_dir = File.join(Dir.pwd, @config.locations.dest_dir, 'slides')
 
-        Dir.glob(File.join(content_dir, '**', '*')).each do |path|
+        content_files(content_dir, '*').each do |path|
           next unless File.file?(path)
           next if path.end_with?('.md', '.toml', '.pdf')
 
@@ -205,6 +205,11 @@ module Nuldoc
           dst = File.join(dest_dir, 'slides', relative)
           link_file(path, dst)
         end
+      end
+
+      # Lists files under dir matching pattern recursively, excluding drafts.
+      def content_files(dir, pattern)
+        Dir.glob(File.join(dir, '**', pattern)).reject { |path| Draft.path?(path, dir) }
       end
 
       def write_page(page)
