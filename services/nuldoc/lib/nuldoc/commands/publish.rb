@@ -41,7 +41,7 @@ module Nuldoc
       def collect_drafts
         { 'posts' => '*.md', 'slides' => '*.toml' }.flat_map do |dir_path, pattern|
           draft_dir = File.join(content_dir, dir_path, Draft::DIR_NAME)
-          Dir.glob(File.join(draft_dir, pattern)).sort.map do |file_path|
+          Dir.glob(File.join(draft_dir, pattern)).map do |file_path|
             DraftEntry.new(dir_path: dir_path, file_path: file_path)
           end
         end
