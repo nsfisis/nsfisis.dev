@@ -7,7 +7,15 @@
   <author>
     <name>nsfisis</name>
   </author>
-  <updated>2026-10-09T00:00:00+09:00</updated>
+  <updated>2026-12-26T00:00:00+09:00</updated>
+  <entry>
+    <id>urn:uuid:1b6be140-66ec-49f8-b670-17e8c47a4d6f</id>
+    <link rel="alternate" href="https://blog.nsfisis.dev/posts/2026-12-26/vim-ski-combinator-calculus-by-regex-and-macro/"></link>
+    <title>Vim の正規表現とマクロで SKI コンビネータ計算がしたい！本当にしたいか？</title>
+    <summary>Vim の正規表現とマクロを使って SKI コンビネータ計算を実装する。</summary>
+    <published>2026-12-26T00:00:00+09:00</published>
+    <updated>2026-12-26T00:00:00+09:00</updated>
+  </entry>
   <entry>
     <id>urn:uuid:222488dd-cf07-4961-83aa-a014b05369ff</id>
     <link rel="alternate" href="https://blog.nsfisis.dev/posts/2024-07-19/reparojson-fix-only-json-formatter/"></link>
