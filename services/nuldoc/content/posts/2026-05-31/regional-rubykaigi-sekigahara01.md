@@ -2,7 +2,7 @@
 [article]
 uuid = "a040f021-20f3-4779-b2c5-a39141e8dd9d"
 title = "関ケ原Ruby会議01 参戦記"
-description = "令和八年五月三十一日、かの関ケ原の地にて催されたる関ケ原Ruby会議01に参陣せり。"
+description = "令和八年五月三十日、かの関ケ原の地にて催されたる関ケ原Ruby会議01に参陣せり。"
 tags = [
     "conference",
     "ruby",
@@ -11,6 +11,10 @@ tags = [
 [[article.revisions]]
 date = "2026-05-31"
 remark = "公開"
+
+[[article.revisions]]
+date = "2026-12-30"
+remark = "開催日の誤りを修正 (5/31 → 5/30)"
 ---
 # 序 {#intro}
 
@@ -19,7 +23,7 @@ remark = "公開"
 我こそは、伊予国松山[^2]の今村nsfisis健介なるぞ。
 我が主君、賤ヶ岳の七本槍が一人加藤嘉明[^3]の命により、此度の戦東軍にて[^4]馳せ参じたり。
 
-令和八年五月三十一日、かの関ケ原の地にて催されたる「[関ケ原Ruby会議01](https://regional.rubykaigi.org/sekigahara01/)」の参戦記をここに記したく候。
+令和八年五月三十日、かの関ケ原の地にて催されたる「[関ケ原Ruby会議01](https://regional.rubykaigi.org/sekigahara01/)」の参戦記をここに記したく候。
 
 
 # 触 {#what-is-sekigahara01}
