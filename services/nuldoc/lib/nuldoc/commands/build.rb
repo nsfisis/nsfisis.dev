@@ -102,7 +102,12 @@ module Nuldoc
         podcast_records = PodcastParser.new(podcast_file).parse
         job_file = File.join(Dir.pwd, @config.locations.content_dir, 'about', 'job.toml')
         job_records = JobParser.new(job_file).parse
-        write_page(Generators::About.new(slides, staff_records, podcast_records, job_records, @config).generate)
+        work_file = File.join(Dir.pwd, @config.locations.content_dir, 'about', 'work.toml')
+        work_records = WorkParser.new(work_file).parse
+        about_page = Generators::About.new(
+          slides, staff_records, podcast_records, job_records, work_records, @config
+        ).generate
+        write_page(about_page)
       end
 
       def build_not_found_page(site)

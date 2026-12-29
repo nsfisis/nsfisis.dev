@@ -1,0 +1,34 @@
+[[work]]
+name = "Waddiwasi"
+description = "PHP 製 WebAssembly ランタイム"
+url = "https://github.com/nsfisis/php-waddiwasi"
+
+[[work]]
+name = "Ducc"
+description = "フルスクラッチ C コンパイラ"
+url = "https://github.com/nsfisis/ducc"
+
+[[work]]
+name = "Shirabe"
+description = "PHP のパッケージマネージャ Composer の Rust 移植"
+url = "https://github.com/nsfisis/php-shirabe"
+
+[[work]]
+name = "PHPerKaigi 2026 Albatross"
+description = "PHPerKaigi 2026 の企画「PHPer コードバトル」のシステム"
+url = "https://github.com/nsfisis/phperkaigi-2026-albatross"
+
+[[work]]
+name = "iOSDC Japan 2025 Albatross"
+description = "iOSDC Japan 2025 の企画「Swift コードバトル」のシステム"
+url = "https://github.com/nsfisis/iosdc-japan-2025-albatross"
+
+[[work]]
+name = "MAGI"
+description = "難解プログラミング言語。2026 年難読プログラミング言語デザインコンテスト 2 位入賞"
+url = "https://github.com/nsfisis/magi-esolang"
+
+[[work]]
+name = "TRICK 2025"
+description = "TRICK 2025 応募作品。入賞 1、佳作 2"
+url = "https://github.com/nsfisis/trick-2025"

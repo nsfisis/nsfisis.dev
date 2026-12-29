@@ -65,4 +65,21 @@ module Nuldoc
       end
     end
   end
+
+  class WorkParser
+    def initialize(file_path)
+      @file_path = file_path
+    end
+
+    def parse
+      data = TomlRB.load_file(@file_path)
+      (data['work'] || []).map do |entry|
+        WorkRecord.new(
+          name: entry['name'],
+          description: entry['description'],
+          url: entry['url']
+        )
+      end
+    end
+  end
 end

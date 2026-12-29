@@ -1,11 +1,12 @@
 module Nuldoc
   module Pages
     class AboutPage
-      def initialize(slides:, staff_records:, podcast_records:, job_records:, config:)
+      def initialize(slides:, staff_records:, podcast_records:, job_records:, work_records:, config:)
         @slides = slides
         @staff_records = staff_records
         @podcast_records = podcast_records
         @job_records = job_records
+        @work_records = work_records
         @config = config
       end
 
@@ -15,6 +16,7 @@ module Nuldoc
         sorted_staff = @staff_records.sort_by(&:sort_date).reverse
         sorted_podcasts = @podcast_records.sort_by(&:date).reverse
         sorted_jobs = @job_records.sort_by(&:from).reverse
+        works = @work_records
 
         Components::PageLayout.new(
           meta_copyright_year: config.site.copyright_year,
@@ -118,6 +120,19 @@ module Nuldoc
                             else
                               text label
                             end
+                          end
+                        end
+                      end
+                    end
+                    section do
+                      h2 { text '作ったもの' }
+                      ul do
+                        works.each do |record|
+                          li do
+                            a href: record.url, target: '_blank', rel: 'noreferrer' do
+                              text record.name
+                            end
+                            text ": #{record.description}"
                           end
                         end
                       end
