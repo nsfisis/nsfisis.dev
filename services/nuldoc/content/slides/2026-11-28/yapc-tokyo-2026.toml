@@ -1,0 +1,16 @@
+[slide]
+uuid = "7f1a1bdf-0e54-41b9-a589-ac4c5c9aca3a"
+title = "コードゴルフ入門 Anybatross ハンズオン"
+event = "YAPC::Tokyo 2026"
+talkType = "ハンズオン"
+link = "/slides/2026-11-28/yapc-tokyo-2026/slides.pdf"
+tags = [
+    "code-golf",
+    "conference",
+    "perl",
+    "yapc",
+]
+
+[[slide.revisions]]
+date = "2026-11-28"
+remark = "登壇"
