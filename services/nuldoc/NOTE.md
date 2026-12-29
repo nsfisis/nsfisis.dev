@@ -2,6 +2,13 @@
 
 ## Commands
 
+Update gems.
+
+```
+$ bundle lock --gemfile=Gemfile --update
+$ bundix
+```
+
 Generate the site.
 
 ```
