@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom">
+  <id>tag:slides.nsfisis.dev,2021:tag-perl</id>
+  <title>タグ「Perl」一覧｜nsfisis’s slides</title>
+  <link rel="alternate" href="https://slides.nsfisis.dev/tags/perl/"></link>
+  <link rel="self" href="https://slides.nsfisis.dev/tags/perl/atom.xml"></link>
+  <author>
+    <name>nsfisis</name>
+  </author>
+  <updated>2026-11-28T00:00:00+09:00</updated>
+  <entry>
+    <id>urn:uuid:7f1a1bdf-0e54-41b9-a589-ac4c5c9aca3a</id>
+    <link rel="alternate" href="https://slides.nsfisis.dev/slides/2026-11-28/yapc-tokyo-2026/"></link>
+    <title>コードゴルフ入門 Anybatross ハンズオン</title>
+    <summary>YAPC::Tokyo 2026 (ハンズオン)</summary>
+    <published>2026-11-28T00:00:00+09:00</published>
+    <updated>2026-11-28T00:00:00+09:00</updated>
+  </entry>
+</feed>
