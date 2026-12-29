@@ -19,6 +19,13 @@ repo.desc=cohackpp
 repo.owner=nsfisis
 repo.homepage=https://github.com/nsfisis/cohackpp
 
+repo.url=dorerepos
+repo.path=/src/dorerepos.git
+repo.name=dorerepos
+repo.desc=dorerepos
+repo.owner=nsfisis
+repo.homepage=https://github.com/nsfisis/dorerepos
+
 repo.url=dotfiles
 repo.path=/src/dotfiles.git
 repo.name=dotfiles
@@ -257,6 +264,13 @@ repo.desc=phperkaigi-mini-1-slides
 repo.owner=nsfisis
 repo.homepage=https://github.com/nsfisis/phperkaigi-mini-1-slides
 
+repo.url=phperkaigi-mini-3-slides
+repo.path=/src/phperkaigi-mini-3-slides.git
+repo.name=phperkaigi-mini-3-slides
+repo.desc=phperkaigi-mini-3-slides
+repo.owner=nsfisis
+repo.homepage=https://github.com/nsfisis/phperkaigi-mini-3-slides
+
 repo.url=phphp
 repo.path=/src/phphp.git
 repo.name=phphp
@@ -439,13 +453,6 @@ repo.desc=trick-2025
 repo.owner=nsfisis
 repo.homepage=https://github.com/nsfisis/trick-2025
 
-repo.url=turbofish-aquarium
-repo.path=/src/turbofish-aquarium.git
-repo.name=turbofish-aquarium
-repo.desc=turbofish-aquarium
-repo.owner=nsfisis
-repo.homepage=https://github.com/nsfisis/turbofish-aquarium
-
 repo.url=twitter2x-quine
 repo.path=/src/twitter2x-quine.git
 repo.name=twitter2x-quine
@@ -459,6 +466,13 @@ repo.name=ya8-2024-slides
 repo.desc=ya8-2024-slides
 repo.owner=nsfisis
 repo.homepage=https://github.com/nsfisis/ya8-2024-slides
+
+repo.url=yapc-tokyo-2026-anybatross-handson-slides
+repo.path=/src/yapc-tokyo-2026-anybatross-handson-slides.git
+repo.name=yapc-tokyo-2026-anybatross-handson-slides
+repo.desc=yapc-tokyo-2026-anybatross-handson-slides
+repo.owner=nsfisis
+repo.homepage=https://github.com/nsfisis/yapc-tokyo-2026-anybatross-handson-slides
 
 repo.url=zgjq
 repo.path=/src/zgjq.git
@@ -573,4 +587,11 @@ repo.name=rand-word-gen
 repo.desc=rand-word-gen
 repo.owner=nsfisis
 repo.homepage=https://github.com/nsfisis/rand-word-gen
+
+repo.url=turbofish-aquarium
+repo.path=/src/turbofish-aquarium.git
+repo.name=turbofish-aquarium
+repo.desc=turbofish-aquarium
+repo.owner=nsfisis
+repo.homepage=https://github.com/nsfisis/turbofish-aquarium
 
