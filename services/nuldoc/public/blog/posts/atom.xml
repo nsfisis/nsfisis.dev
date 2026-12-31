@@ -7,7 +7,15 @@
   <author>
     <name>nsfisis</name>
   </author>
-  <updated>2026-12-30T00:00:00+09:00</updated>
+  <updated>2026-12-31T00:00:00+09:00</updated>
+  <entry>
+    <id>urn:uuid:26eef726-66d3-42d9-a66a-ea7941c34ced</id>
+    <link rel="alternate" href="https://blog.nsfisis.dev/posts/2026-12-31/2026-reflections/"></link>
+    <title>2026 年の振り返り</title>
+    <summary>2026 年にやったことを振り返る</summary>
+    <published>2026-12-31T00:00:00+09:00</published>
+    <updated>2026-12-31T00:00:00+09:00</updated>
+  </entry>
   <entry>
     <id>urn:uuid:1b6be140-66ec-49f8-b670-17e8c47a4d6f</id>
     <link rel="alternate" href="https://blog.nsfisis.dev/posts/2026-12-26/vim-ski-combinator-calculus-by-regex-and-macro/"></link>
